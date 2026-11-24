@@ -1,0 +1,53 @@
+name: Update Blender
+
+on:
+  schedule:
+    # Check weekly for new stable Blender releases.
+    - cron: "23 8 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-blender
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Find latest stable Blender and update flake
+        id: update
+        run: python3 scripts/update_blender.py --github-output "$GITHUB_OUTPUT"
+
+      - name: Test updater
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31.11.3
+
+      - name: Build updated default Blender package
+        run: nix build .#default --no-link --print-build-logs
+
+      - name: Create or update pull request
+        uses: peter-evans/create-pull-request@v8.1.1
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: automation/update-blender
+          delete-branch: true
+          commit-message: "chore: update Blender to ${{ steps.update.outputs.version }}"
+          title: "chore: update Blender to ${{ steps.update.outputs.version }}"
+          body: |
+            This automated pull request updates the `blender_latest` package to Blender **${{ steps.update.outputs.version }}**.
+
+            - Release metadata is read from Blender's official release API.
+            - The Linux x64 archive URL is generated from the official release path.
+            - The Nix SRI hash is derived from Blender's published SHA-256 sidecar.
+
+            Please review the diff and wait for the Nix build workflow before merging.
+          add-paths: flake.nix
