@@ -1,9 +1,10 @@
 {
   description = "A free and open source 3D creation suite (upstream binaries)";
 
-  inputs.nixpkgs.url = "nixpkgs/nixos-24.11";
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
-  outputs = { self, nixpkgs }:
+  outputs =
+    { self, nixpkgs }:
 
     let
 
@@ -12,14 +13,41 @@
         overlays = [ self.overlays.default ];
       };
 
-      mkBlender = { pname, version, src }:
+      mkBlender =
+        {
+          pname,
+          version,
+          src,
+        }:
         with pkgs;
 
         let
-          libs =
-            [ wayland libdecor libx11 libxi libxxf86vm libxfixes libxrender libxkbcommon libGLU libglvnd numactl SDL2 libdrm ocl-icd stdenv.cc.cc.lib openal alsa-lib pulseaudio ]
-            ++ lib.optionals (lib.versionAtLeast version "3.5") [ libice libsm zlib ]
-            ++ lib.optionals (lib.versionAtLeast version "4.5") [ vulkan-loader ];
+          libs = [
+            wayland
+            libdecor
+            libx11
+            libxi
+            libxxf86vm
+            libxfixes
+            libxrender
+            libxkbcommon
+            libGLU
+            libglvnd
+            numactl
+            SDL2
+            libdrm
+            ocl-icd
+            stdenv.cc.cc.lib
+            openal
+            alsa-lib
+            pulseaudio
+          ]
+          ++ lib.optionals (lib.versionAtLeast version "3.5") [
+            libice
+            libsm
+            zlib
+          ]
+          ++ lib.optionals (lib.versionAtLeast version "4.5") [ vulkan-loader ];
         in
 
         stdenv.mkDerivation rec {
@@ -27,45 +55,44 @@
 
           buildInputs = [ makeWrapper ];
 
-          preUnpack =
-            ''
-              mkdir -p $out/libexec
-              cd $out/libexec
-            '';
+          preUnpack = ''
+            mkdir -p $out/libexec
+            cd $out/libexec
+          '';
 
-          installPhase =
-            ''
-              cd $out/libexec
-              mv blender-* blender
+          installPhase = ''
+            cd $out/libexec
+            mv blender-* blender
 
-              mkdir -p $out/share/applications
-              mkdir -p $out/share/icons/hicolor/scalable/apps
-              mv ./blender/blender.desktop $out/share/applications/blender.desktop
-              mv ./blender/blender.svg $out/share/icons/hicolor/scalable/apps/blender.svg
+            mkdir -p $out/share/applications
+            mkdir -p $out/share/icons/hicolor/scalable/apps
+            mv ./blender/blender.desktop $out/share/applications/blender.desktop
+            mv ./blender/blender.svg $out/share/icons/hicolor/scalable/apps/blender.svg
 
-              mkdir $out/bin
+            mkdir $out/bin
 
-              makeWrapper $out/libexec/blender/blender $out/bin/blender \
-                --prefix LD_LIBRARY_PATH : /run/opengl-driver/lib:${lib.makeLibraryPath libs}
+            makeWrapper $out/libexec/blender/blender $out/bin/blender \
+              --prefix LD_LIBRARY_PATH : /run/opengl-driver/lib:${lib.makeLibraryPath libs}
 
-              patchelf --set-interpreter "$(cat $NIX_CC/nix-support/dynamic-linker)" \
-                blender/blender
+            patchelf --set-interpreter "$(cat $NIX_CC/nix-support/dynamic-linker)" \
+              blender/blender
 
-              patchelf --set-interpreter "$(cat $NIX_CC/nix-support/dynamic-linker)"  \
-                $out/libexec/blender/*/python/bin/python3*
-            '';
+            patchelf --set-interpreter "$(cat $NIX_CC/nix-support/dynamic-linker)"  \
+              $out/libexec/blender/*/python/bin/python3*
+          '';
 
           meta.mainProgram = "blender";
         };
 
-      mkTest = { blender }:
-        pkgs.runCommand "blender-test" { buildInputs = [ blender ]; }
-          ''
-            blender --version
-            touch $out
-          '';
+      mkTest =
+        { blender }:
+        pkgs.runCommand "blender-test" { buildInputs = [ blender ]; } ''
+          blender --version
+          touch $out
+        '';
 
-    in {
+    in
+    {
 
       overlays.default = final: prev: {
 
@@ -305,7 +332,8 @@
           blender_4_4
           blender_4_5
           blender_5_0
-          blender_latest;
+          blender_latest
+          ;
         default = blender_latest;
       };
 
@@ -318,20 +346,20 @@
         blender_2_91 = mkTest { blender = self.packages.x86_64-linux.blender_2_91; };
         blender_2_92 = mkTest { blender = self.packages.x86_64-linux.blender_2_92; };
         blender_2_93 = mkTest { blender = self.packages.x86_64-linux.blender_2_93; };
-        blender_3_0  = mkTest { blender = self.packages.x86_64-linux.blender_3_0; };
-        blender_3_1  = mkTest { blender = self.packages.x86_64-linux.blender_3_1; };
-        blender_3_2  = mkTest { blender = self.packages.x86_64-linux.blender_3_2; };
-        blender_3_3  = mkTest { blender = self.packages.x86_64-linux.blender_3_3; };
-        blender_3_4  = mkTest { blender = self.packages.x86_64-linux.blender_3_4; };
-        blender_3_5  = mkTest { blender = self.packages.x86_64-linux.blender_3_5; };
-        blender_3_6  = mkTest { blender = self.packages.x86_64-linux.blender_3_6; };
-        blender_4_0  = mkTest { blender = self.packages.x86_64-linux.blender_4_0; };
-        blender_4_1  = mkTest { blender = self.packages.x86_64-linux.blender_4_1; };
-        blender_4_2  = mkTest { blender = self.packages.x86_64-linux.blender_4_2; };
-        blender_4_3  = mkTest { blender = self.packages.x86_64-linux.blender_4_3; };
-        blender_4_4  = mkTest { blender = self.packages.x86_64-linux.blender_4_4; };
-        blender_4_5  = mkTest { blender = self.packages.x86_64-linux.blender_4_5; };
-        blender_5_0  = mkTest { blender = self.packages.x86_64-linux.blender_5_0; };
+        blender_3_0 = mkTest { blender = self.packages.x86_64-linux.blender_3_0; };
+        blender_3_1 = mkTest { blender = self.packages.x86_64-linux.blender_3_1; };
+        blender_3_2 = mkTest { blender = self.packages.x86_64-linux.blender_3_2; };
+        blender_3_3 = mkTest { blender = self.packages.x86_64-linux.blender_3_3; };
+        blender_3_4 = mkTest { blender = self.packages.x86_64-linux.blender_3_4; };
+        blender_3_5 = mkTest { blender = self.packages.x86_64-linux.blender_3_5; };
+        blender_3_6 = mkTest { blender = self.packages.x86_64-linux.blender_3_6; };
+        blender_4_0 = mkTest { blender = self.packages.x86_64-linux.blender_4_0; };
+        blender_4_1 = mkTest { blender = self.packages.x86_64-linux.blender_4_1; };
+        blender_4_2 = mkTest { blender = self.packages.x86_64-linux.blender_4_2; };
+        blender_4_3 = mkTest { blender = self.packages.x86_64-linux.blender_4_3; };
+        blender_4_4 = mkTest { blender = self.packages.x86_64-linux.blender_4_4; };
+        blender_4_5 = mkTest { blender = self.packages.x86_64-linux.blender_4_5; };
+        blender_5_0 = mkTest { blender = self.packages.x86_64-linux.blender_5_0; };
         blender_latest = mkTest { blender = self.packages.x86_64-linux.blender_latest; };
       };
 
