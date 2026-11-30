@@ -18,7 +18,7 @@
         let
           libs =
             [ wayland libdecor libx11 libxi libxxf86vm libxfixes libxrender libxkbcommon libGLU libglvnd numactl SDL2 libdrm ocl-icd stdenv.cc.cc.lib openal alsa-lib pulseaudio ]
-            ++ lib.optionals (lib.versionAtLeast version "3.5") [ xorg.libSM xorg.libICE zlib ]
+            ++ lib.optionals (lib.versionAtLeast version "3.5") [ libice libsm zlib ]
             ++ lib.optionals (lib.versionAtLeast version "4.5") [ vulkan-loader ];
         in
 
