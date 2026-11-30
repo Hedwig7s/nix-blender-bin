@@ -18,7 +18,7 @@ jobs:
         run: python3 -m unittest discover -s tests -v
 
       - name: Install Nix
-        uses: cachix/install-nix-action@v31.11.3
+        uses: cachix/install-nix-action@v32
 
       - name: Build default Blender package
         run: nix build .#default --no-link --print-build-logs
