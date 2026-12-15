@@ -297,10 +297,10 @@
         # BEGIN AUTO-GENERATED BLENDER LATEST PACKAGE
         blender_latest = mkBlender {
           pname = "blender-bin";
-          version = "5.3.0";
+          version = "5.3.1";
           src = pkgs.fetchurl {
-            url = "https://download.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz";
-            hash = "sha256-2suCZBl6P3/aYAEoWlpQb8l+6UOIEmHCw71jyILyLgU=";
+            url = "https://download.blender.org/release/Blender5.3/blender-5.3.1-linux-x64.tar.xz";
+            hash = "sha256-MpSZJTJbuF7kJz6kwFhBqnq62BxVScFUNAn2gkvBgv4=";
           };
         };
         # END AUTO-GENERATED BLENDER LATEST PACKAGE
